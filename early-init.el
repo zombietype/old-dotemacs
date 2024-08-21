@@ -21,8 +21,6 @@
 (push '(font . "FiraCode Nerd Font Mono-10")
       default-frame-alist)
 
-(push '(fullscreen . maximized) default-frame-alist)
-
 (when (fboundp 'startup-redirect-eln-cache)
   (startup-redirect-eln-cache
    (convert-standard-filename

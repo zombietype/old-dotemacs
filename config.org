@@ -455,15 +455,16 @@ _Underline_
 :keyword:
 Ligature != -> => ... ;; 0x124 0xA1C3E
 
-** Theme (Misterioso)
+** Theme (Solarized)
 
 No longer friends with catppuccin, moving to Misterioso.
 This one is a built-in and is pretty good.
 
 #+BEGIN_SRC emacs-lisp
-  (use-package emacs
+  (use-package solarized-theme
+    :ensure t
     :config
-    (load-theme 'misterioso :no-confirm))
+    (load-theme 'solarized-light :no-confirm))
     #+END_SRC
 
 ** Modeline (Mood-line)
@@ -707,7 +708,7 @@ And we add the custom function as a fallback.
     ;; ("C-c p F" . treemacs-find-tag)
     ;; ("c-c p s" . treemacs-find-file)
     ("C-c p D"   . treemacs-select-directory)
-    ("c-c p b"   . treemacs-bookmark))
+    ("C-c p b"   . treemacs-bookmark))
 
   (use-package treemacs-icons-dired
     :hook (dired-mode . treemacs-icons-dired-enable-once)
