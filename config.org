@@ -894,7 +894,10 @@ Prefix ~SPC n~
 + ~s~ Search
 
 #+begin_src emacs-lisp
-  (setq org-directory (file-truename "~/Documents/org"))
+  (setq org-directory
+        (if (member system-type '(ms-dos windows-nt))
+            (file-truename "C:/Users/Eon/Documents/org")
+          (file-truename "~/Documents/org")))
 #+end_src
 
 ** Org Capture Templates
@@ -995,7 +998,7 @@ Setup a single ~org-agenda~ file so that it is easy to manage.
      "◀── now ─────────────────────────────────────────────────")
     (org-agenda-skip-deadline-if-done t)
     (org-agenda-skip-scheduled-if-done t)
-    (org-agenda-files (mapcar #'file-truename '("~/Documents/org/agenda/" "~/Documents/org/inbox.org")))
+    (org-agenda-files (mapcar #'file-truename (mapcar (lambda (x) (concat org-directory x)) '("/agenda/" "/inbox.org"))))
     :bind
     ("C-c o A" . org-agenda))
 #+end_src
@@ -1020,7 +1023,7 @@ While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since
   (use-package org-roam
     :ensure t
     :custom
-    (org-roam-directory (file-truename "~/Documents/org"))
+    (org-roam-directory org-directory)
     (org-roam-database-connector 'sqlite-builtin)
     (org-roam-capture-templates
         '(("m" "main" plain
