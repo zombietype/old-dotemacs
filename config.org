@@ -1,4 +1,3 @@
-
 #+TITLE: Kidrigger's Literate GNU Emacs Config
 #+AUTHOR: Anish Bhobe
 #+EMAIL: anishbhobe@hotmail.com
@@ -877,8 +876,7 @@ I'm using ~consult~ so ofc, I need to integrate ~flycheck~ in it.
     :ensure t)
 #+END_SRC
 
-* Use-specific configs
-** Org Mode
+* Org configs
 
 Org mode is a gem to write all kinds of markup. Including this file XD
 All the bindings are as follows
@@ -898,11 +896,11 @@ Prefix ~SPC n~
   (setq org-directory (file-truename "~/Documents/org"))
 #+end_src
 
-*** Org Capture Templates
+** Org Capture Templates
 
 #+begin_src emacs-lisp
   (use-package org-mode
-    :bind ("C-c n i" . org-capture) 
+    :bind ("C-c n x" . org-capture) 
     :custom
     (org-capture-templates
      '(("s" "Scheduled" entry (file "agenda/main.org")
@@ -915,7 +913,7 @@ Prefix ~SPC n~
         "* %?\n:PROPERTIES:\n#+DATE:%(current-time-string)\n:END:\n"))))
 #+end_src
 
-*** Org Settings
+** Org Settings
 Basic settings that use some of the ligatures and glyphs from the nerdfonts.
 This will look nice.
 
@@ -945,7 +943,7 @@ Bind ~org-create-table~ to easy to access command maps.
     (org-mode . visual-line-mode))
 #+end_src
 
-*** Org Modern
+** Org Modern
 Make org belong to the current era.
 
 Finally, ~org-modern~ to actually add all the prettyfication
@@ -970,7 +968,7 @@ Finally, ~org-modern~ to actually add all the prettyfication
     (org-mode . org-num-mode))
 #+end_src
 
-*** Org Tempo
+** Org Tempo
 
 Write the source blocks in one go!
 
@@ -978,7 +976,8 @@ Write the source blocks in one go!
   (use-package org-tempo)
 #+end_src
 
-*** Org Agenda
+** Org Agenda
+
 
 Setup a single ~org-agenda~ file so that it is easy to manage.
 
@@ -1000,6 +999,18 @@ Setup a single ~org-agenda~ file so that it is easy to manage.
     ("C-c o A" . org-agenda))
 #+end_src
 
+*** Org Latex Preview
+
+This is using the latex preview options via ~latex-preview-pane-mode~.
+
+#+begin_src emacs-lisp
+  (defun org-beamer-preview-mode (&optional ARG)
+    (interactive (list 'toggle))
+    (add-hook 'after-save-hook (lambda ()
+                                 (org-beamer-export-to-latex)
+                                 (latex-preview-pane-update))))
+#+end_src
+
 ** Org Roam
 
 While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since the featureset is that much special.
@@ -1014,24 +1025,25 @@ While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since
         '(("m" "main" plain
            "%?"
            :if-new (file+head "main/${slug}.org"
-                              "#+title: ${title}\n")
+                              "#+title: ${title}\n#+DATE: %(current-time-string)\n")
            :immediate-finish t
            :unnarrowed t)
           ("r" "reference" plain
            "%?"
            :if-new (file+head "reference/${slug}.org"
-                              "#+title: ${title}\n#+filetags: :reference:\n")
+                              "#+title: ${title}\n#+DATE: %(current-time-string)\n#+filetags: :reference:\n")
            :immediate-finish t
            :unnarrowed t)
           ("p" "personal" plain
            "%?"
            :if-new (file+head "personal/${slug}.org"
-                              "#+title: ${title}\n#+filetags: :personal:\n"))))
+                              "#+title: ${title}\n#+DATE: %(current-time-string)\n#+filetags: :personal:\n"))))
     (org-roam-node-display-template
      (concat "${type:10} ${title:*} " (propertize "${tags:20}" 'face 'org-tag)))
     :init
     (org-roam-db-autosync-mode)
     :bind (:map mode-specific-map
+                ("n i" . org-roam-node-insert)
                 ("n c" . org-roam-capture)
                 ("n r" . org-roam-refile)
                 ("n b" . org-roam-buffer-toggle)
@@ -1076,6 +1088,7 @@ While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since
                 ("n s" . consult-org-roam-search)))
 #+end_src
 
+* Programming Configs
 ** Prog Mode
 
 General Programming modes.
@@ -1209,6 +1222,18 @@ So, I have no need to install ~nil~ and ~nix-mode~ on those.
     (add-to-list 'eglot-server-programs '(nix-mode . ("nil"))))
 #+END_SRC
 
+*** Direnv
+
+Direnv support so emacs works like the rest of nix-based environments I use.
+
+#+begin_src emacs-lisp
+  (use-package direnv
+    :ensure t
+    :config
+    (add-to-list 'warning-suppress-types '(direnv))
+    (direnv-mode))
+#+end_src
+
 ** Common Lisp (CLISP)
 
 I have quite fallen into love with this language. Really, this is the absolute definition of [[https://tenor.com/view/spy-x-family-elegant-elegance-gif-3561089886890940443][Elegant!]]
@@ -1247,6 +1272,50 @@ High Level Shading Language for shaders. Fun stuff.
 #+begin_src emacs-lisp
   (use-package hlsl-mode
     :ensure (hlsl-mode :type git :host github :repo "jcaw/hlsl-mode"))
+#+end_src
+
+** LaTeX
+
+Integrating LaTeX with AUCTex which is apparently an IDE-like for TeX files.
+
+#+begin_src emacs-lisp
+  (use-package tex
+    :defer t
+    :ensure auctex
+    :mode ("\\.tex\\'" . latex-mode)
+    :config
+    (setq TeX-auto-save t)
+    (setq TeX-parse-self t)
+    (setq-default TeX-master nil))
+#+end_src
+
+#+begin_src emacs-lisp
+  (use-package latex-preview-pane
+    :ensure t
+    :custom
+    (latex-preview-pane-multifile-mode 'AucTeX)
+    :config
+    (latex-preview-pane-enable))
+#+end_src
+
+** PDF
+
+Well, why not use it for PDF? Also integrate with /LaTeX/ etc.
+
+#+begin_src emacs-lisp
+  (use-package pdf-tools
+    :ensure t
+    :init (pdf-tools-install)
+    :config
+    (setq TeX-view-program-selection '((output-pdf "PDF Tools"))
+          TeX-view-program-list '(("PDF Tools" TeX-pdf-tools-sync-view))
+          TeX-source-correlate-start-server t)
+    (add-hook 'TeX-after-compilation-finished-functions #'TeX-revert-document-buffer)
+    (setq pdf-view-use-scaling t)
+    (setq pdf-view-resize-factor 1.05)
+    :bind (:map pdf-view-mode-map
+                ("<left>" . pdf-view-previous-page-command)
+                ("<right>" . pdf-view-next-page-command)))
 #+end_src
 
 ** Zotero Integration
