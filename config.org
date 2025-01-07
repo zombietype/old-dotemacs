@@ -1325,7 +1325,8 @@ Documentation for the plugin is [[https://github.com/emacsmirror/zotxt][here]]
 
 #+begin_src emacs-lisp
   (use-package zotxt
-    :ensure t)
+    :ensure t
+    :hook ((org-mode . org-zotxt-mode)))
 #+end_src
 
 Adds the bindings on prefix
