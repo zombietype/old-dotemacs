@@ -193,6 +193,7 @@ Support opening new minibuffers from inside existing minibuffers.
           (cdr args)))
   (advice-add #'completing-read-multiple :filter-args #'crm-indicator)
   #+END_SRC
+  
 * Keybinding
 ** Normal Generic Bindings
 Some bindings for random things that will make sense in context of Meow for usability.
@@ -1086,6 +1087,13 @@ While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since
                 ("n B" . consult-org-roam-backlinks-recursive)
                 ("n l" . consult-org-roam-forward-links)
                 ("n s" . consult-org-roam-search)))
+#+end_src
+** Org Citations
+
+#+begin_src emacs-lisp
+  (use-package oc
+    :custom
+    (org-cite-global-bibliography (list (file-truename "~/Documents/org/bibliography.bib"))))
 #+end_src
 
 * Programming Configs
