@@ -1148,6 +1148,17 @@ Refactoring support
   
 #+end_src
 
+** Zig
+
+#+begin_src emacs-lisp
+  (use-package zig-mode
+    :ensure t
+    :after eglot
+    :hook (zig-mode . eglot-ensure)
+    :config
+    (add-to-list 'eglot-server-programs '(zig-mode "zls")))
+#+end_src
+
 ** Java
 
 You can hate it, you can love it, but you can not avoid it.
