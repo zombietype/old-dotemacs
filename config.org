@@ -1234,6 +1234,18 @@ Need to custom bind ~cargo-mode-command-map~ to ~C-c a~ because meow doesn't see
     (compilation-scroll-output t))
 #+END_SRC
 
+** Odin
+Odin turns out to be a nice language.
+
+#+begin_src emacs-lisp
+  (use-package odin-mode
+    :if (executable-find "ols")
+    :ensure (odin-mode :type git :host github :repo "mattt-b/odin-mode")
+    :hook (odin-mode . eglot-ensure)
+    :config
+    (add-to-list 'eglot-server-programs "ols"))
+#+end_src
+
 ** Nix
 Since I've started to realize how well a reliable system like NixOS can handle my stuff, the ~nix~ language definitely needs support.
 
