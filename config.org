@@ -873,6 +873,17 @@ I'm using ~consult~ so ofc, I need to integrate ~flycheck~ in it.
     :ensure t)
 #+END_SRC
 
+** Tree Sitter
+Tree Sitter is this new kid on the block that is supposed to help with parsing.
+
+#+begin_src emacs-lisp
+  (use-package tree-sitter
+    :ensure t)
+
+  (use-package tree-sitter-langs
+    :ensure t)
+#+end_src
+
 * Org configs
 
 Org mode is a gem to write all kinds of markup. Including this file XD
