@@ -1186,13 +1186,14 @@ Perhaps if it causes me pain, I'll switch it later.
 #+BEGIN_SRC emacs-lisp
   (use-package rust-mode
     :ensure t
-    ;; :custom
-    ;; (rust-mode-treesitter-derive t)
+    :custom
+    (rust-mode-treesitter-derive t)
     :hook
     (rust-mode . (lambda ()
                    (setq flycheck-checker 'rust-clippy)
                    (eglot-ensure)
-                   (setq indent-tabs-mode nil))))
+                   (setq indent-tabs-mode nil)
+                   (tree-sitter-mode))))
 #+END_SRC
 
 Next, I need ~cargo-mode~ so that I can just build and execute from inside emacs.
