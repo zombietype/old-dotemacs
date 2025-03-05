@@ -456,6 +456,12 @@ _Underline_
 Ligature != -> => ... ;; 0x124 0xA1C3E
 
 ** Theme (Modus-Vivendi)
+I really like
++Catppuccin+
++Misterioso+
++Solarized+
++Haki+
+Vivendi
 
 #+begin_src emacs-lisp
   (use-package emacs
@@ -485,11 +491,11 @@ Install Mood Line and configure the format etc.
     (mood-line-mode)
     :custom
     (mood-line-segment-modal-meow-state-alist
-          `((normal . (" NOR " . ,(kr-inverted-color font-lock-function-name-face)))
-            (insert . (" INS " . ,(kr-inverted-color font-lock-string-face)))
-            (keypad . (" KEY " . ,(kr-inverted-color font-lock-keyword-face)))
-            (beacon . (" BCN " . ,(kr-inverted-color font-lock-type-face)))
-            (motion . (" MOT " . ,(kr-inverted-color font-lock-constant-face)))))
+          `((normal " NOR " . font-lock-variable-name-face)
+            (insert " INS " . font-lock-string-face)
+            (keypad " KEY " . font-lock-keyword-face)
+            (beacon " BCN " . font-lock-type-face)
+            (motion " MOT " . font-lock-constant-face)))
     (mood-line-glyph-alist mood-line-glyphs-fira-code)
     (mood-line-format
      (mood-line-defformat
