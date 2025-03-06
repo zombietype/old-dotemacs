@@ -222,7 +222,7 @@ Meow is keybind agnostic so we use QWERTY command layout default. (For now)
 
 #+BEGIN_SRC emacs-lisp
   (defun meow-setup ()
-    (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
+    (setq meow-cheatsheet-layout meow-cheatsheet-layout-colemak-dh)
     (meow-motion-overwrite-define-key
      '("j" . meow-next)
      '("k" . meow-prev)
@@ -275,15 +275,15 @@ Meow is keybind agnostic so we use QWERTY command layout default. (For now)
      '("f" . meow-find)
      '("g" . meow-cancel-selection)
      '("G" . meow-grab)
-     '("h" . meow-left)
+     '("h" . avy-goto-word-1)
      '("H" . meow-left-expand)
      '("i" . meow-insert)
      '("I" . meow-open-above)
-     '("j" . meow-next)
+     '("j" . avy-goto-word-0)
      '("J" . meow-next-expand)
-     '("k" . meow-prev)
+     '("k" . avy-goto-char-2)
      '("K" . meow-prev-expand)
-     '("l" . meow-right)
+     '("l" . avy-goto-line)
      '("L" . meow-right-expand)
      '("m" . meow-join)
      '("n" . meow-search)
@@ -888,6 +888,16 @@ Tree Sitter is this new kid on the block that is supposed to help with parsing.
 
   (use-package tree-sitter-langs
     :ensure t)
+#+end_src
+
+** Navigation
+
+Avy seems to be good for navigating quickly around words and letters.
+
+#+begin_src emacs-lisp
+  (use-package avy
+    :ensure t
+    :custom (avy-keys '(?a ?r ?s ?t ?n ?e ?i ?o)))
 #+end_src
 
 * Org configs
