@@ -323,6 +323,7 @@ For the reasons of /correctness/, we must wait after, in order to ensure all the
     :ensure t
     :demand t
     :custom
+    (meow-use-clipboard t)
     (meow-keypad-leader-dispatch "C-c")
     (meow-keypad-self-insert-undefined nil)
     :config
@@ -1217,6 +1218,7 @@ Really, who wants to leave emacs?
 
 Somehow, ~cargo-mode~ doesn't contain ~cargo run~. Ofcourse, I want it. So I want to add a custom keymap.
 Luckily, ~rust-mode~ already contains a good way to run. Will just add that function to the keymap.
+
 #+BEGIN_SRC emacs-lisp
   (defcustom cargo-mode-command-run "run"
     "Subcommand used by `cargo-mode-run'."
