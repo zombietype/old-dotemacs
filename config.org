@@ -901,6 +901,28 @@ Avy seems to be good for navigating quickly around words and letters.
     :custom (avy-keys '(?a ?r ?s ?t ?n ?e ?i ?o)))
 #+end_src
 
+** Window Manipulation
+
+#+begin_src emacs-lisp
+  (defun kr--fullscreen? ()
+    (eq (frame-parameter nil 'fullscreen) 'fullboth))
+  (defvar kr--fullscreen-prev-size nil)
+  (defvar kr--mode-line-format nil)
+  (defun kr-fullscreen ()
+    (interactive)
+    (if (not (kr--fullscreen?))
+        (progn
+          (setq kr--fullscreen-prev-size `(,(frame-text-width) . ,(frame-text-height)))
+          (setq kr--mode-line-format mode-line-format)
+          (set-frame-parameter (selected-frame) 'fullscreen 'fullboth)
+          (setq mode-line-format nil))
+      (progn
+        (toggle-frame-fullscreen (selected-frame))
+        (set-frame-size (selected-frame) (car kr--fullscreen-prev-size) (cdr kr--fullscreen-prev-size))
+        (set-frame-parameter (selected-frame) 'fullscreen 'fullheight)
+        (setq mode-line-format kr--mode-line-format))))
+#+end_src
+
 * Org configs
 
 Org mode is a gem to write all kinds of markup. Including this file XD
