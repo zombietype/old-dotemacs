@@ -195,8 +195,40 @@ Support opening new minibuffers from inside existing minibuffers.
   #+END_SRC
   
 * Keybinding
-** Normal Generic Bindings
-Some bindings for random things that will make sense in context of Meow for usability.
+** Custom Functions
+
+*** Deleting a Window or Frame.
+
+Taken from [[https://emacs.stackexchange.com/a/34344][Dan's answer on Emacs stackexchange.]]
+
+If this is the sole window in the frame, delete the frame.
+
+#+begin_src emacs-lisp
+  (defun kr-delete-window-or-frame (&optional window frame force)
+    "Delete the current window. If this is the sole window, delete the frame."
+    (interactive)
+    (if (= 1 (length (window-list frame)))
+        (delete-frame frame force)
+      (delete-window window)))
+#+end_src
+
+*** Retain Window
+
+Delete all windows except the current/specified.
+
+#+begin_src emacs-lisp
+  (defun kr-retain-window (&optional window)
+    "Retain the window supplied, and delete all else. Default to current window."
+    (interactive)
+    (let ((current-windows (window-list (selected-frame)))
+          (retained (or window (selected-window))))
+      (when (> 1 (length current-windows))
+        (mapcar #'delete-window
+                (seq-filter (apply-partially #'eq retained)
+                            current-windows)))))
+#+end_src
+
+** Window Bindings.
 
 ~SPC w~ as a prefix for window management.
 
@@ -210,7 +242,8 @@ Some bindings for random things that will make sense in context of Meow for usab
           ("w <left>" . windmove-left)
           ("w <up>" . windmove-up)
           ("w <down>" . windmove-down)
-          ("w x" . delete-window)
+          ("w x" . kr-delete-window-or-frame)
+          ("w h" . kr-retain-window)
           ("w w" . other-window)))
 #+END_SRC
 
@@ -921,6 +954,10 @@ Avy seems to be good for navigating quickly around words and letters.
         (set-frame-size (selected-frame) (car kr--fullscreen-prev-size) (cdr kr--fullscreen-prev-size))
         (set-frame-parameter (selected-frame) 'fullscreen 'fullheight)
         (setq mode-line-format kr--mode-line-format))))
+
+  (use-package emacs
+    :bind (:map mode-specific-map
+           ("f f" . kr-fullscreen)))
 #+end_src
 
 * Org configs
@@ -1225,8 +1262,8 @@ Perhaps if it causes me pain, I'll switch it later.
 #+BEGIN_SRC emacs-lisp
   (use-package rust-mode
     :ensure t
-    :custom
-    (rust-mode-treesitter-derive t)
+    ;; :custom
+    ;; (rust-mode-treesitter-derive t)
     :hook
     (rust-mode . (lambda ()
                    (setq flycheck-checker 'rust-clippy)
