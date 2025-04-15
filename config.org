@@ -1463,6 +1463,8 @@ Adds the bindings on prefix
 #+begin_src emacs-lisp
   (use-package vterm
     :ensure t
+    :bind (:map mode-specific-map
+                ("t t" . vterm-other-window))
     :custom
     (vterm-kill-buffer-on-exit t)
     (vterm-shell 'nu))
