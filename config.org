@@ -195,57 +195,14 @@ Support opening new minibuffers from inside existing minibuffers.
   #+END_SRC
   
 * Keybinding
-** Custom Functions
-
-*** Deleting a Window or Frame.
-
-Taken from [[https://emacs.stackexchange.com/a/34344][Dan's answer on Emacs stackexchange.]]
-
-If this is the sole window in the frame, delete the frame.
+** XRef bindings
 
 #+begin_src emacs-lisp
-  (defun kr-delete-window-or-frame (&optional window frame force)
-    "Delete the current window. If this is the sole window, delete the frame."
-    (interactive)
-    (if (= 1 (length (window-list frame)))
-        (delete-frame frame force)
-      (delete-window window)))
+  (use-package xref
+    :bind (:map mode-specific-map
+                ("f d" . xref-find-definitions)
+                ("f b" . xref-go-back)))
 #+end_src
-
-*** Retain Window
-
-Delete all windows except the current/specified.
-
-#+begin_src emacs-lisp
-  (defun kr-retain-window (&optional window)
-    "Retain the window supplied, and delete all else. Default to current window."
-    (interactive)
-    (let ((current-windows (window-list (selected-frame)))
-          (retained (or window (selected-window))))
-      (when (> 1 (length current-windows))
-        (mapcar #'delete-window
-                (seq-filter (apply-partially #'eq retained)
-                            current-windows)))))
-#+end_src
-
-** Window Bindings.
-
-~SPC w~ as a prefix for window management.
-
-#+BEGIN_SRC emacs-lisp
-  (use-package emacs
-    :bind
-    (:map mode-specific-map
-          ("w r" . split-window-right)
-          ("w d" . split-window-below)
-          ("w <right>" . windmove-right)
-          ("w <left>" . windmove-left)
-          ("w <up>" . windmove-up)
-          ("w <down>" . windmove-down)
-          ("w x" . kr-delete-window-or-frame)
-          ("w h" . kr-retain-window)
-          ("w w" . other-window)))
-#+END_SRC
 
 ** Meow
 Modal editing is superior to ...whatever the hell emacs has.
@@ -331,7 +288,7 @@ Meow is keybind agnostic so we use QWERTY command layout default. (For now)
      '("t" . meow-till)
      '("u" . meow-undo)
      '("U" . meow-undo-in-selection)
-     '("v" . meow-visit)
+     '("v" . set-mark-command)
      '("w" . meow-mark-word)
      '("W" . meow-mark-symbol)
      '("x" . meow-line)
@@ -359,6 +316,7 @@ For the reasons of /correctness/, we must wait after, in order to ensure all the
     (meow-use-clipboard t)
     (meow-keypad-leader-dispatch "C-c")
     (meow-keypad-self-insert-undefined nil)
+    (meow-expand-exclude-mode-list nil)
     :config
     (meow-setup)
     (meow-global-mode 1))
@@ -935,12 +893,19 @@ Avy seems to be good for navigating quickly around words and letters.
 #+end_src
 
 ** Window Manipulation
+*** Fullscreening
+
+Custom functions required to properly full-screen emacs.
+This removes mode line too.
+Only works on one window too.
 
 #+begin_src emacs-lisp
   (defun kr--fullscreen? ()
     (eq (frame-parameter nil 'fullscreen) 'fullboth))
+
   (defvar kr--fullscreen-prev-size nil)
   (defvar kr--mode-line-format nil)
+
   (defun kr-fullscreen ()
     (interactive)
     (if (not (kr--fullscreen?))
@@ -954,10 +919,65 @@ Avy seems to be good for navigating quickly around words and letters.
         (set-frame-size (selected-frame) (car kr--fullscreen-prev-size) (cdr kr--fullscreen-prev-size))
         (set-frame-parameter (selected-frame) 'fullscreen 'fullheight)
         (setq mode-line-format kr--mode-line-format))))
+#+end_src
 
+*** Retain Window
+
+Delete all windows except the current/specified.
+
+#+begin_src emacs-lisp
+  (defun kr-retain-window (&optional window)
+    "Retain the window supplied, and delete all else. Default to current window."
+    (interactive)
+    (let ((current-windows (window-list (selected-frame)))
+          (retained (or window (selected-window))))
+      (when (> 1 (length current-windows))
+        (mapcar #'delete-window
+                (seq-filter (apply-partially #'eq retained)
+                            current-windows)))))
+#+end_src
+
+*** Deleting a Window or Frame
+
+Taken from [[https://emacs.stackexchange.com/a/34344][Dan's answer on Emacs stackexchange.]]
+
+If this is the sole window in the frame, delete the frame.
+
+#+begin_src emacs-lisp
+  (defun kr-delete-window-or-frame (&optional window frame force)
+    "Delete the current window. If this is the sole window, delete the frame."
+    (interactive)
+    (if (= 1 (length (window-list frame)))
+        (delete-frame frame force)
+      (delete-window window)))
+#+end_src
+
+*** Bindings
+
+Keybindings for window manipulation.
+~SPC~ ~w~ as leader, followed by:
+- Directions for moving to a window.
+- ~r~ Split to right.
+- ~d~ Split to below.
+- ~x~ Close the window.
+- ~h~ Retain this, close other windows.
+- ~w~ Cycle through window.
+
+
+#+begin_src emacs-lisp
   (use-package emacs
     :bind (:map mode-specific-map
-           ("f f" . kr-fullscreen)))
+           ("w f" . kr-fullscreen)
+           ("w r" . split-window-right)
+           ("w d" . split-window-below)
+           ("w <right>" . windmove-right)
+           ("w <left>" . windmove-left)
+           ("w <up>" . windmove-up)
+           ("w <down>" . windmove-down)
+           ("w x" . kr-delete-window-or-frame)
+           ("w h" . kr-retain-window)
+           ("w w" . other-window)))
+
 #+end_src
 
 * Org configs
