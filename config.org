@@ -939,17 +939,22 @@ Delete all windows except the current/specified.
 
 *** Deleting a Window or Frame
 
-Taken from [[https://emacs.stackexchange.com/a/34344][Dan's answer on Emacs stackexchange.]]
+Initially based on [[https://emacs.stackexchange.com/a/34344][Dan's answer on Emacs stackexchange.]]
+However, that doesn't work with [[*Treemacs][Treemacs]] since it has two windows, but ~Treemacs~ cannot be the main.
 
-If this is the sole window in the frame, delete the frame.
+*Current method:*
+Check if the window being deleted is the main window.
+If yes, then delete the whole frame.
 
 #+begin_src emacs-lisp
   (defun kr-delete-window-or-frame (&optional window frame force)
     "Delete the current window. If this is the sole window, delete the frame."
     (interactive)
-    (if (= 1 (length (window-list frame)))
-        (delete-frame frame force)
-      (delete-window window)))
+    (let ((window (or window (selected-window)))
+          (main-window (window-main-window frame)))
+      (if (eq main-window window)
+          (delete-frame frame force)
+        (delete-window window))))
 #+end_src
 
 *** Bindings
