@@ -942,22 +942,6 @@ Only works on one window too.
         (setq mode-line-format kr--mode-line-format))))
 #+end_src
 
-*** Retain Window
-
-Delete all windows except the current/specified.
-
-#+begin_src emacs-lisp
-  (defun kr-retain-window (&optional window)
-    "Retain the window supplied, and delete all else. Default to current window."
-    (interactive)
-    (let ((current-windows (window-list (selected-frame)))
-          (retained (or window (selected-window))))
-      (when (> 1 (length current-windows))
-        (mapcar #'delete-window
-                (seq-filter (apply-partially #'eq retained)
-                            current-windows)))))
-#+end_src
-
 *** Deleting a Window or Frame
 
 Initially based on [[https://emacs.stackexchange.com/a/34344][Dan's answer on Emacs stackexchange.]]
@@ -1001,7 +985,7 @@ Keybindings for window manipulation.
            ("w <up>" . windmove-up)
            ("w <down>" . windmove-down)
            ("w x" . kr-delete-window-or-frame)
-           ("w h" . kr-retain-window)
+           ("w h" . delete-other-windows)
            ("w w" . other-window)))
 
 #+end_src
@@ -1170,7 +1154,9 @@ While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since
           ("p" "personal" plain
            "%?"
            :if-new (file+head "personal/${slug}.org"
-                              "#+title: ${title}\n#+DATE: %(current-time-string)\n#+filetags: :personal:\n"))))
+                              "#+title: ${title}\n#+DATE: %(current-time-string)\n#+filetags: :personal:\n")
+           :immediate-finish t
+           :unnarrowed t)))
     (org-roam-node-display-template
      (concat "${type:10} ${title:*} " (propertize "${tags:20}" 'face 'org-tag)))
     :init
