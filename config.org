@@ -535,22 +535,43 @@ A little nice dashboard to be shown at startup.
                              (dashboard-open)))
     (dashboard-banner-logo-title "Kidrigger's Emacs!")
     (dashboard-startup-banner 2)
-    (dashboard-footer-messages '("“Whatever you are, be a good one.” Abraham Lincoln"
-                                 "“Yesterday is history, Tomorrow is a mystery, but today is a gift. That is why it is called the present.” Master Oogway"
-                                 "“Man, never made any material as resilient as the human spirit.” Bernard Williams"
-                                 "“I didn’t fail the test. I just found 100 ways to do it wrong.” Benjamin Franklin"
-                                 "“A person who never made a mistake never tried anything new.” Albert Einstein"
-                                 "“No matter what people tell you, words and ideas can change the world.” Robin Williams"
-                                 "“Be yourself; everyone else is already taken.” Oscar Wilde"
-                                 "“Time is a created thing. To say, “I don’t have time”, is like saying, “I don’t want to.” Lao Tzu"
-                                 "“Never regret anything that made you smile.” Mark Twain"
-                                 "“No act of kindness, no matter how small, is ever wasted.” Aesop"
-                                 "“May your choices reflect your hopes, not your fears.” Nelson Mandela"))
+    (dashboard-footer-messages
+     '("“Whatever you are, be a good one.” ― Abraham Lincoln"
+       "“Yesterday is history, Tomorrow is a mystery, but today is a gift. That is why it is called the present.” ― Master Oogway"
+       "“Man, never made any material as resilient as the human spirit.” ― Bernard Williams"
+       "“I didn’t fail the test. I just found 100 ways to do it wrong.” ― Benjamin Franklin"
+       "“A person who never made a mistake never tried anything new.” ― Albert Einstein"
+       "“No matter what people tell you, words and ideas can change the world.” ― Robin Williams"
+       "“Be yourself; everyone else is already taken.” ― Oscar Wilde"
+       "“Time is a created thing. To say, ‘I don't have time’, is like saying, ‘I don't want to.’” ― Lao Tzu"
+       "“Never regret anything that made you smile.” ― Mark Twain"
+       "“No act of kindness, no matter how small, is ever wasted.” ― Aesop"
+       "“Happiness depends upon ourselves.” ― Aristotle"
+       "“Our truest life is when we are in dreams awake.” ― Henry David Thoreau"
+       "“Knowledge is like brackish water at the bottom of an old vase unless it flows somewhere.” ― Elif Shafak"
+       "“When one of us says, ‘Look, there's nothing out there,’ what we are really saying is, ‘I cannot see’” ― John Green"
+       "“It is never too late to be what you might have been” ― George Elliot"
+       "“Be so good they can't ignore you.” ― Steve Martin"
+       "“To live will be an awfully big adventure.” ― Peter Pan"
+       "“There is no substitute for hard work” ― Thomas Edison"
+       "“Learning is a weightless treasure you can always carry easily.” – Chinese Proverb"
+       "“In the midst of chaos, there is also opportunity” ― Sun-Tzu"
+       "“Sometimes even to live is an act of courage.” ― Seneca"
+       "“Luck is what happens when preparation meets opportunity.” ― Seneca"
+       "“Laugh as much as you breathe and love as long as you live.” – Johnny Depp"
+       "“You must expect great things of yourself before you can do them.” – Michael Jordan"
+       "“Mistakes are proof that you are trying.” – Unknown"
+       "“Scooby Doobie Doooo!” – Scooby-Doo"
+       "“Would I rather be feared or loved? Easy. Both. I want people to be afraid of how much they love me.” – Fred (Scooby-Doo)"
+       "“May your choices reflect your hopes, not your fears.” ― Nelson Mandela"
+       "“It is not titles that honour men, but men that honour titles.” ― Niccolò Machiavelli"
+       "“Everyone sees what you appear to be, few experience what you really are.” ― Niccolò Machiavelli"))
     (dashboard-center-content t)
     (dashboard-projects-backend 'project-el)
     (dashboard-vertically-center-content t)
     :config
-    (kill-buffer "*scratch*")
+    (if-let* ((buffer (get-buffer "*scratch*")))
+        (kill-buffer "*scratch*"))
     (add-to-list 'dashboard-items '(projects . 5))
     (dashboard-setup-startup-hook))
 #+END_SRC
