@@ -990,6 +990,58 @@ Keybindings for window manipulation.
 
 #+end_src
 
+** External Usage
+
+Entirely +stolen+ taken from the brilliant ~prot~'s [[https://www.youtube.com/watch?v=vbWxT8tht9A][youtube video]].
+
+First, we need some custom stuff.
+Starting with the window-system. Otherwise we have issues with pop-up frames. Namely ~*ERROR*: Unknown terminal type~.
+
+#+begin_src emacs-lisp
+  (setq kr--window-system
+        (cond (pgtk-initialized 'pgtk)
+              ((eq system-type 'gnu/linux) 'pgtk)
+              ((eq system-type 'windows-nt) 'w32)))
+#+end_src
+
+Now come the set of niceties.
+First, we add a function that closes the frame (if it is a popup)
+Popups are marked with the ~kr--window-popup-frame~ [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Frame-Parameters.html][frame parameter]].
+
+#+begin_src emacs-lisp
+  ;;;; Run commands in popup frame.
+
+  (defun kr--window-delete-popup-frame (&rest _)
+    "Kill selected selected frame if it has parameter `kr--window-popup-frame'.
+  Use this function via a hook."
+    (when (frame-parameter nil 'kr--window-popup-frame)
+      (delete-frame)))
+#+end_src
+
+Main macro that lets us easily define the functions that do pop-up.
+Creates a function name by adding ~kr-window-popup-~ as a prefix to the function.
+It opens a frame, and then calls particular command interactively.
+And close on user error.
+
+#+begin_src emacs-lisp
+  (defmacro kr-window-define-with-popup-frame (command)
+    "Define interactive function which calls COMMAND in a new frame.
+  Make the new frame have the `kr-window-popup-frame' parameter."
+    `(defun ,(intern (format "kr-window-popup-%s" command)) ()
+       ,(format "Run `%s' in a popup frame with `kr--window-popup-frame' parameter.
+  Also see `kr--window-delete-popup-frame'." command)
+       (interactive)
+       (let ((frame (make-frame `((window-system . ,kr--window-system)
+                                  (kr--window-popup-frame . t)
+                                  (title . "Emacs Window Popup Frame")))))
+         (select-frame frame)
+         (switch-to-buffer " kr--window-hidden-buffer-for-popup-frame")
+         (condition-case nil
+             (call-interactively ',command)
+           ((quit error user-error)
+            (delete-frame frame))))))
+#+end_src
+
 * Org configs
 
 Org mode is a gem to write all kinds of markup. Including this file XD
@@ -1212,6 +1264,47 @@ While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since
   (use-package oc
     :custom
     (org-cite-global-bibliography (list (file-truename "~/Documents/org/bibliography.bib"))))
+#+end_src
+
+** External Use (Pop Ups)
+
+Get pop-up frames for ~org-daily~ and ~org-capture~.
+
+Some functions such as org-captures are built to be used non-intrusively, but we want it to be standalone.
+So here we are.
+
+  #+begin_src emacs-lisp
+    (defun standalone-org-dailies ()
+      "`org-roam-dailies-capture-today' wrapped to use the whole frame.
+          Specifically built to be used with `kr-window-define-with-popup-frame'"
+            (interactive)
+            (org-roam-dailies-capture-today)
+            (delete-other-windows))
+
+    (defun standalone-org-roam-capture ()
+      "`org-roam-capture' wrapped to use the whole frame.
+          Specifically built to be used with `kr-window-define-with-popup-frame'"
+      (interactive)
+      (org-roam-capture)
+      (delete-other-windows))
+
+    (defun standalone-org-capture ()
+      "`org-capture' wrapped to use the whole frame.
+          Specifically built to be used with `kr-window-define-with-popup-frame'"
+      (interactive)
+      (org-capture)
+      (delete-other-windows))
+    #+end_src
+
+Finally the actual setup.
+
+#+begin_src emacs-lisp
+  (kr-window-define-with-popup-frame standalone-org-dailies)
+  (kr-window-define-with-popup-frame standalone-org-roam-capture)
+  (kr-window-define-with-popup-frame standalone-org-capture)
+
+  ;; Works for all of them at once.
+  (add-hook 'org-capture-after-finalize-hook #'kr--window-delete-popup-frame)
 #+end_src
 
 * Programming Configs
@@ -1510,4 +1603,12 @@ Adds the bindings on prefix
     :custom (tmr-sound-file "./notif.wav")
     :bind (:map mode-specific-map
                 ("t <RET>" . tmr)))
+#+end_src
+
+And let's bind this into the external pop-up system.
+
+#+begin_src emacs-lisp
+  (kr-window-define-with-popup-frame tmr)
+
+  (add-hook 'tmr-timer-created-functions #'kr--window-delete-popup-frame)
 #+end_src
