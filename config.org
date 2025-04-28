@@ -1501,3 +1501,13 @@ Adds the bindings on prefix
     (vterm-kill-buffer-on-exit t)
     (vterm-shell 'nu))
 #+end_src
+
+** Timer (tmr)
+
+#+begin_src emacs-lisp
+  (use-package tmr
+    :ensure t
+    :custom (tmr-sound-file "./notif.wav")
+    :bind (:map mode-specific-map
+                ("t <RET>" . tmr)))
+#+end_src
