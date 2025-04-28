@@ -571,7 +571,7 @@ A little nice dashboard to be shown at startup.
     (dashboard-vertically-center-content t)
     :config
     (if-let* ((buffer (get-buffer "*scratch*")))
-        (kill-buffer "*scratch*"))
+        (kill-buffer buffer))
     (add-to-list 'dashboard-items '(projects . 5))
     (dashboard-setup-startup-hook))
 #+END_SRC
