@@ -1513,6 +1513,23 @@ Configure ~sly~ if we do have a ~common-lisp~ implementation. Also, the ~sly~ RE
     (inferior-lisp-program kr-clisp-impl))
 #+END_SRC
 
+** Clojure (Cider)
+
+Clojure is quite useful for things such as ~scad-clj~.
+
+#+begin_src emacs-lisp
+  (use-package cider
+    :ensure t)
+#+end_src
+
+*** Org Babel
+
+#+begin_src emacs-lisp
+  (use-package ob-clojure
+    :ensure t
+    :custom (org-babel-clojure-backend 'cider))
+#+end_src
+
 ** HLSL
 
 High Level Shading Language for shaders. Fun stuff.
