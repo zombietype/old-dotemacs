@@ -984,8 +984,11 @@ Keybindings for window manipulation.
            ("w <left>" . windmove-left)
            ("w <up>" . windmove-up)
            ("w <down>" . windmove-down)
+           ("w s" . ace-swap-window)
            ("w x" . kr-delete-window-or-frame)
+           ("w c" . ace-delete-window)
            ("w h" . delete-other-windows)
+           ("w j" . ace-select-window)
            ("w w" . other-window)))
 
 #+end_src
