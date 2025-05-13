@@ -453,7 +453,13 @@ I really like
 +Misterioso+
 +Solarized+
 +Haki+
-Vivendi
++Vivendi+
+Anything ~prot~ makes?
+
+#+begin_src emacs-lisp
+  (use-package ef-themes
+    :ensure t)
+#+end_src
 
 #+begin_src emacs-lisp
   (use-package emacs
