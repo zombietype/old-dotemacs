@@ -265,13 +265,13 @@ Meow is keybind agnostic so we use QWERTY command layout default. (For now)
      '("f" . meow-find)
      '("g" . meow-cancel-selection)
      '("G" . meow-grab)
-     '("h" . avy-goto-word-1)
+     '("h" . avy-goto-char-2)
      '("H" . meow-left-expand)
      '("i" . meow-insert)
      '("I" . meow-open-above)
      '("j" . avy-goto-word-1)
      '("J" . meow-next-expand)
-     '("k" . avy-goto-char-2)
+     '("k" . avy-goto-char)
      '("K" . meow-prev-expand)
      '("l" . avy-goto-line)
      '("L" . meow-right-expand)
@@ -343,6 +343,8 @@ Looks nicer to have a little border from the extremities.
 #+end_src
 
 ** Font config
+*** Unicode font.
+
 Fonts are rather important to how things look
 Then add ~unicode-fonts~ to fill up the rest.
 
@@ -354,13 +356,43 @@ Then add ~unicode-fonts~ to fill up the rest.
     (unicode-fonts-setup))
 #+END_SRC
 
-First, set these up.
-#+BEGIN_SRC emacs-lisp
-  (set-face-attribute 'default nil :family "FiraCode Nerd Font")
-  (set-face-attribute 'italic nil :family "JetBrainsMono NF" :slant 'italic :underline nil)
-  (set-face-attribute 'mode-line nil :family "FiraCode Nerd Font" :weight 'bold)
-  (set-face-attribute 'variable-pitch nil :family "FiraCode Nerd Font")
-#+END_SRC
+*** Fontaine
+
+~fontaine~ helps create font configurations that can simply be loaded as required.
+Thank ~prot~ and his /emacs-foo/!
+
+All fonts are ~monaspace~, with *Neon* doing the heavy lifting.
+~large~ simply exists for avoiding having to fiddle with fonts.
+
+#+begin_src emacs-lisp
+  (use-package fontaine
+    :ensure t
+    :config
+    (fontaine-set-preset (or (fontaine-restore-latest-preset) 'regular))
+    (fontaine-mode 1)
+    :custom
+    (fontaine-presets '((regular
+                         :default-family "Monaspace Neon Frozen"
+                         :default-height 100
+                         :fixed-pitch-family "Monaspace Neon Frozen"
+                         :variable-pitch-family "Monaspace Argon Frozen"
+                         :fixed-pitch-serif-family "Monaspace Xenon Frozen"
+                         :bold-family "Monaspace Neon Frozen"
+                         :bold-weight bold
+                         :italic-family "Monaspace Neon Frozen"
+                         :italic-slant italic
+                         :mode-line-active-family "Monaspace Neon Frozen"
+                         :mode-line-active-weight bold
+                         :line-spacing 1)
+                        (funky-comments
+                         :inherit regular
+                         :italic-family "Monaspace Radon Frozen")
+                        (large
+                         :inherit regular
+                         :default-height 160))))
+#+end_src
+
+*** Ligatures
 
 Ain't beauty delicious? Don't we want pretty things?
 Some want pearls, some want cars, me, I want /ligatures/.
@@ -372,7 +404,7 @@ Some want pearls, some want cars, me, I want /ligatures/.
     :ensure t
     :config
     ;; All modes
-    (ligature-set-ligatures 't '("www" "->" "<-" "=>" "<->" "<=>" "<=" ">=" "!=" "..."
+    (ligature-set-ligatures 't '("www" "->" "<-" "=>" "<->" "<=>" "<=" ">=" "!=" "..." "->>"
                                  ("0" (rx (and "x" (+ (in "A-F" "a-f" "0-9")))))))
     ;; Programming only
     (ligature-set-ligatures 'prog-mode
@@ -447,7 +479,7 @@ _Underline_
 :keyword:
 Ligature != -> => ... ;; 0x124 0xA1C3E
 
-** Theme (Modus-Vivendi)
+** Theme
 I really like
 +Catppuccin+
 +Misterioso+
@@ -458,13 +490,9 @@ Anything ~prot~ makes?
 
 #+begin_src emacs-lisp
   (use-package ef-themes
-    :ensure t)
-#+end_src
-
-#+begin_src emacs-lisp
-  (use-package emacs
+    :ensure t
     :config
-    (load-theme 'modus-vivendi :no-confirm))
+    (load-theme 'ef-dream :no-confirm))
 #+end_src
 
 ** Modeline (Mood-line)
@@ -487,7 +515,9 @@ Install Mood Line and configure the format etc.
     :demand t
     :config
     (mood-line-mode)
+    (display-time-mode)
     :custom
+    (display-time-24hr-format t)
     (mood-line-segment-modal-meow-state-alist
           `((normal " NOR " . font-lock-variable-name-face)
             (insert " INS " . font-lock-string-face)
@@ -1549,17 +1579,22 @@ High Level Shading Language for shaders. Fun stuff.
 
 ** LaTeX
 
-Integrating LaTeX with AUCTex which is apparently an IDE-like for TeX files.
+Integrating LaTeX with AUCTex which is IDE-like for TeX files.
 
 #+begin_src emacs-lisp
   (use-package tex
     :defer t
     :ensure auctex
     :mode ("\\.tex\\'" . latex-mode)
-    :config
-    (setq TeX-auto-save t)
-    (setq TeX-parse-self t)
-    (setq-default TeX-master nil))
+    :hook ((LaTeX-mode . TeX-PDF-mode)
+           (LaTeX-mode . LaTeX-math-mode)
+           (LaTeX-mode . reftex-mode)
+           (LaTeX-mode . flyspell-mode))
+    :custom
+    (reftex-plug-into-AUCTex t)
+    (TeX-auto-save t)
+    (TeX-parse-self t)
+    (TeX-master nil))
 #+end_src
 
 #+begin_src emacs-lisp
@@ -1569,6 +1604,15 @@ Integrating LaTeX with AUCTex which is apparently an IDE-like for TeX files.
     (latex-preview-pane-multifile-mode 'AucTeX)
     :config
     (latex-preview-pane-enable))
+#+end_src
+
+** Markdown
+
+Common documentation format for FOSS projects and ~git~ repo.
+
+#+begin_src emacs-lisp
+  (use-package markdown-mode
+    :ensure t)
 #+end_src
 
 ** PDF
