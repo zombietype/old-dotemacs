@@ -498,13 +498,6 @@ Anything ~prot~ makes?
 ** Modeline (Mood-line)
 
 Using ~mood-line~ because it looks pretty. Testing
-Modify the modeline faces with reversed background and foreground.
-
-#+begin_src emacs-lisp
-  (defun kr-inverted-color (face)
-    (list :background (face-foreground face)
-          :foreground (face-background 'mode-line)))
-#+end_src
 
 Make the modes 3 letter words with the inverted faces.
 Install Mood Line and configure the format etc.
@@ -605,6 +598,8 @@ A little nice dashboard to be shown at startup.
     (dashboard-center-content t)
     (dashboard-projects-backend 'project-el)
     (dashboard-vertically-center-content t)
+    (dashboard-agenda-release-buffers t)
+    (dashboard-agenda-sort-strategy '(time-up))
     :config
     (if-let* ((buffer (get-buffer "*scratch*")))
         (kill-buffer buffer))
@@ -1576,6 +1571,29 @@ High Level Shading Language for shaders. Fun stuff.
 #+end_src
 
 * Scientific
+** Language Tools
+
+Language tools provides grammar and spelling check.
+Useful when writing papers etc.
+
+#+begin_src emacs-lisp
+  (use-package languagetool
+    :ensure t
+    :defer t
+    :commands (languagetool-check
+               languagetool-clear-suggestions
+               languagetool-correct-at-point
+               languagetool-correct-buffer
+               languagetool-set-language
+               languagetool-server-mode
+               languagetool-server-start
+               languagetool-server-stop)
+    :config
+    (setq languagetool-java-bin "java"
+          languagetool-java-arguments '("-Dfile.encoding=UTF-8")
+          languagetool-console-command "~/.nix-profile/share/languagetool-commandline.jar"
+          languagetool-server-command "~/.nix-profile/share/languagetool-server.jar"))
+#+end_src
 
 ** LaTeX
 
