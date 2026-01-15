@@ -1031,16 +1031,6 @@ Keybindings for window manipulation.
 
 Entirely +stolen+ taken from the brilliant ~prot~'s [[https://www.youtube.com/watch?v=vbWxT8tht9A][youtube video]].
 
-First, we need some custom stuff.
-Starting with the window-system. Otherwise we have issues with pop-up frames. Namely ~*ERROR*: Unknown terminal type~.
-
-#+begin_src emacs-lisp
-  (setq kr--window-system
-        (cond (pgtk-initialized 'pgtk)
-              ((eq system-type 'gnu/linux) 'pgtk)
-              ((eq system-type 'windows-nt) 'w32)))
-#+end_src
-
 Now come the set of niceties.
 First, we add a function that closes the frame (if it is a popup)
 Popups are marked with the ~kr--window-popup-frame~ [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Frame-Parameters.html][frame parameter]].
@@ -1068,7 +1058,7 @@ And close on user error.
        ,(format "Run `%s' in a popup frame with `kr--window-popup-frame' parameter.
   Also see `kr--window-delete-popup-frame'." command)
        (interactive)
-       (let ((frame (make-frame `((window-system . ,kr--window-system)
+       (let ((frame (make-frame `((window-system . ,(window-system))
                                   (kr--window-popup-frame . t)
                                   (title . "Emacs Window Popup Frame")))))
          (select-frame frame)
