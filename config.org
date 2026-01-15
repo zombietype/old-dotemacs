@@ -1677,7 +1677,7 @@ Adds the bindings on prefix
                 ("t t" . vterm-other-window))
     :custom
     (vterm-kill-buffer-on-exit t)
-    (vterm-shell 'nu))
+    (vterm-shell 'zsh))
 #+end_src
 
 ** Timer (tmr)
