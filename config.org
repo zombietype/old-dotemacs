@@ -1697,3 +1697,21 @@ And let's bind this into the external pop-up system.
 
   (add-hook 'tmr-timer-created-functions #'kr--window-delete-popup-frame)
 #+end_src
+
+** Translation (gt.el)
+
+gt.el is a translation tool that lets me translate things inside emacs directly.
+
+#+begin_src emacs-lisp
+  (use-package gt
+    :ensure t
+    :bind (:map mode-specific-map
+                ("t x" . gt-translate))
+    :custom
+    (gt-langs '(en fr))
+    (gt-default-translator (gt-translator
+                            :engines (gt-google-engine)
+                            :render (gt-overlay-render)))
+    :config
+    (add-to-list 'gt-lang-rules '(fr . "[àâçéèêëîïôûùüÿñæœ]")))
+#+end_src
