@@ -1698,6 +1698,76 @@ And let's bind this into the external pop-up system.
   (add-hook 'tmr-timer-created-functions #'kr--window-delete-popup-frame)
 #+end_src
 
+** Mail (notmuch)
+
+Trying to unify mail into Emacs using notmuch.
+
+A little macro to let the tagging be simplified.
+#+begin_src emacs-lisp
+  (defmacro kr--notmuch-tags (prefix binding-name-tags)
+    "Generate Tagging bindings"
+    (when (and binding-name-tags
+               (listp binding-name-tags))
+      (let ((head (car binding-name-tags))
+            (rest (cdr binding-name-tags)))
+        (let ((binding (car head))
+              (name (cadr head))
+              (tags (caddr head))
+              (doc (cadddr head)))
+          (let* ((do-bind (lambda (context)
+                            `(bind-key ,(concat prefix " " binding)
+                                       (defalias (quote ,(intern (concat "kr-mail-" (symbol-name name) "-" context)))
+                                         (lambda ()
+                                           ,doc
+                                           (interactive)
+                                           (,(intern (concat "notmuch-" context "-tag")) ,tags)))
+                                       (quote ,(intern (concat "notmuch-" context "-mode-map"))) nil)))
+                 (bind-to-map (lambda (keymap)
+                                `(if (boundp (quote ,(intern (concat "notmuch-" keymap "-mode-map"))))
+                                     ,(funcall do-bind keymap)
+                                   (eval-after-load 'notmuch
+                                     ,(funcall do-bind keymap))))))
+            `(progn
+               ,(funcall bind-to-map "show")
+               ,(funcall bind-to-map "search")
+               ,(funcall bind-to-map "tree")
+               (kr--notmuch-tags ,prefix ,rest)))))))
+#+end_src
+
+Actual configuration for notmuch in emacs.
+
+#+begin_src emacs-lisp
+  (use-package notmuch
+    :ensure t
+    :bind ((:map mode-specific-map
+                 ("t e" . notmuch))
+           (:map notmuch-search-mode-map
+                 ("C-c S" . notmuch-poll-and-refresh-this-buffer)
+                 ("C-c R" . notmuch-refresh-all-buffers))
+           (:map notmuch-show-mode-map
+                 ("C-c q" . notmuch-bury-or-kill-this-buffer)))
+    :custom
+    (message-kill-buffer-on-exit t)
+    (notmuch-saved-searches '((:name "inbox"
+                                     :query "tag:inbox"
+                                     :count-query "tag:inbox and tag:unread"
+                                     :sort-order newest-first)
+                              (:name "unread"
+                                     :query "tag:unread"
+                                     :count-query "tag:unread"
+                                     :sort-order newest-first)
+                              (:name "flagged" :query "tag:flagged" :key "f")
+                              (:name "sent" :query "tag:sent" :key "t")
+                              (:name "drafts" :query "tag:draft" :key "d")
+                              (:name "all mail" :query "*" :key "a")))
+    :config
+    (kr--notmuch-tags "C-c t" (("r" mark-read '("-unread") "Mark Item as Read")
+                               ("a" archive '("+archived" "-unread" "-inbox") "Archive")
+                               ("d" delete '("+deleted" "-unread" "-inbox") "Delete")
+                               ("j" junk '("+junk" "+deleted" "-unread" "-inbox") "Junk"))))
+
+#+end_src
+
 ** Translation (gt.el)
 
 gt.el is a translation tool that lets me translate things inside emacs directly.
