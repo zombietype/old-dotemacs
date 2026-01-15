@@ -1421,7 +1421,11 @@ Perhaps if it causes me pain, I'll switch it later.
                    (setq flycheck-checker 'rust-clippy)
                    (eglot-ensure)
                    (setq indent-tabs-mode nil)
-                   (tree-sitter-mode))))
+                   (tree-sitter-mode)))
+    :config
+    (add-to-list 'eglot-server-programs
+                 '((rust-ts-mode rust-mode) .
+                   ("rust-analyzer" :initializationOptions (:check (:command "clippy"))))))
 #+END_SRC
 
 Next, I need ~cargo-mode~ so that I can just build and execute from inside emacs.
