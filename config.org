@@ -1,4 +1,4 @@
-#+TITLE: Kidrigger's Literate GNU Emacs Config
+#+TITLE: ZombieType Literate GNU Emacs Config
 #+AUTHOR: Anish Bhobe
 #+EMAIL: anishbhobe@hotmail.com
 #+STARTUP: show2levels
@@ -489,13 +489,15 @@ I really like
 Anything ~prot~ makes?
 Check out ef-themes (ef-night is nice)
 
+#+begin_src emacs-lisp
+  (use-package ef-themes :ensure t
+    :config (load-theme 'ef-maris-dark :no-confirm))
+#+end_src
+
 But using Kanagawa now.
 
 #+begin_src emacs-lisp
-  (use-package kanagawa-themes
-    :ensure t
-    :config
-    (load-theme 'kanagawa-dragon :no-confirm))
+  (use-package kanagawa-themes :ensure t)
 #+end_src
 
 ** Modeline (Mood-line)
@@ -565,8 +567,8 @@ A little nice dashboard to be shown at startup.
     (initial-buffer-choice (lambda ()
                              (get-buffer-create dashboard-buffer-name)
                              (dashboard-open)))
-    (dashboard-banner-logo-title "Kidrigger's Emacs!")
-    (dashboard-startup-banner 2)
+    (dashboard-banner-logo-title "zombie-type emacs!")
+    (dashboard-startup-banner (expand-file-name "emacs.png" user-emacs-directory))
     (dashboard-footer-messages
      '("“Whatever you are, be a good one.” ― Abraham Lincoln"
        "“Yesterday is history, Tomorrow is a mystery, but today is a gift. That is why it is called the present.” ― Master Oogway"
@@ -955,25 +957,25 @@ This removes mode line too.
 Only works on one window too.
 
 #+begin_src emacs-lisp
-  (defun kr--fullscreen? ()
+  (defun zt--fullscreen? ()
     (eq (frame-parameter nil 'fullscreen) 'fullboth))
 
-  (defvar kr--fullscreen-prev-size nil)
-  (defvar kr--mode-line-format nil)
+  (defvar zt--fullscreen-prev-size nil)
+  (defvar zt--mode-line-format nil)
 
-  (defun kr-fullscreen ()
+  (defun zt-fullscreen ()
     (interactive)
-    (if (not (kr--fullscreen?))
+    (if (not (zt--fullscreen?))
         (progn
-          (setq kr--fullscreen-prev-size `(,(frame-text-width) . ,(frame-text-height)))
-          (setq kr--mode-line-format mode-line-format)
+          (setq zt--fullscreen-prev-size `(,(frame-text-width) . ,(frame-text-height)))
+          (setq zt--mode-line-format mode-line-format)
           (set-frame-parameter (selected-frame) 'fullscreen 'fullboth)
           (setq mode-line-format nil))
       (progn
         (toggle-frame-fullscreen (selected-frame))
-        (set-frame-size (selected-frame) (car kr--fullscreen-prev-size) (cdr kr--fullscreen-prev-size))
+        (set-frame-size (selected-frame) (car zt--fullscreen-prev-size) (cdr zt--fullscreen-prev-size))
         (set-frame-parameter (selected-frame) 'fullscreen 'fullheight)
-        (setq mode-line-format kr--mode-line-format))))
+        (setq mode-line-format zt--mode-line-format))))
 #+end_src
 
 *** Deleting a Window or Frame
@@ -986,7 +988,7 @@ Check if the window being deleted is the main window.
 If yes, then delete the whole frame.
 
 #+begin_src emacs-lisp
-  (defun kr-delete-window-or-frame (&optional window frame force)
+  (defun zt-delete-window-or-frame (&optional window frame force)
     "Delete the current window. If this is the sole window, delete the frame."
     (interactive)
     (let ((window (or window (selected-window)))
@@ -1011,7 +1013,7 @@ Keybindings for window manipulation.
 #+begin_src emacs-lisp
   (use-package emacs
     :bind (:map mode-specific-map
-           ("w f" . kr-fullscreen)
+           ("w f" . zt-fullscreen)
            ("w r" . split-window-right)
            ("w d" . split-window-below)
            ("w <right>" . windmove-right)
@@ -1019,7 +1021,7 @@ Keybindings for window manipulation.
            ("w <up>" . windmove-up)
            ("w <down>" . windmove-down)
            ("w s" . ace-swap-window)
-           ("w x" . kr-delete-window-or-frame)
+           ("w x" . zt-delete-window-or-frame)
            ("w c" . ace-delete-window)
            ("w h" . delete-other-windows)
            ("w j" . ace-select-window)
@@ -1033,36 +1035,36 @@ Entirely +stolen+ taken from the brilliant ~prot~'s [[https://www.youtube.com/wa
 
 Now come the set of niceties.
 First, we add a function that closes the frame (if it is a popup)
-Popups are marked with the ~kr--window-popup-frame~ [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Frame-Parameters.html][frame parameter]].
+Popups are marked with the ~zt--window-popup-frame~ [[https://www.gnu.org/software/emacs/manual/html_node/emacs/Frame-Parameters.html][frame parameter]].
 
 #+begin_src emacs-lisp
   ;;;; Run commands in popup frame.
 
-  (defun kr--window-delete-popup-frame (&rest _)
-    "Kill selected selected frame if it has parameter `kr--window-popup-frame'.
+  (defun zt--window-delete-popup-frame (&rest _)
+    "Kill selected selected frame if it has parameter `zt--window-popup-frame'.
   Use this function via a hook."
-    (when (frame-parameter nil 'kr--window-popup-frame)
+    (when (frame-parameter nil 'zt--window-popup-frame)
       (delete-frame)))
 #+end_src
 
 Main macro that lets us easily define the functions that do pop-up.
-Creates a function name by adding ~kr-window-popup-~ as a prefix to the function.
+Creates a function name by adding ~zt-window-popup-~ as a prefix to the function.
 It opens a frame, and then calls particular command interactively.
 And close on user error.
 
 #+begin_src emacs-lisp
-  (defmacro kr-window-define-with-popup-frame (command)
+  (defmacro zt-window-define-with-popup-frame (command)
     "Define interactive function which calls COMMAND in a new frame.
-  Make the new frame have the `kr-window-popup-frame' parameter."
-    `(defun ,(intern (format "kr-window-popup-%s" command)) ()
-       ,(format "Run `%s' in a popup frame with `kr--window-popup-frame' parameter.
-  Also see `kr--window-delete-popup-frame'." command)
+  Make the new frame have the `zt-window-popup-frame' parameter."
+    `(defun ,(intern (format "zt-window-popup-%s" command)) ()
+       ,(format "Run `%s' in a popup frame with `zt--window-popup-frame' parameter.
+  Also see `zt--window-delete-popup-frame'." command)
        (interactive)
        (let ((frame (make-frame `((window-system . ,(window-system))
-                                  (kr--window-popup-frame . t)
+                                  (zt--window-popup-frame . t)
                                   (title . "Emacs Window Popup Frame")))))
          (select-frame frame)
-         (switch-to-buffer " kr--window-hidden-buffer-for-popup-frame")
+         (switch-to-buffer " zt--window-hidden-buffer-for-popup-frame")
          (condition-case nil
              (call-interactively ',command)
            ((quit error user-error)
@@ -1285,6 +1287,7 @@ While ~org-roam~ does heavily use ~org-mode~, it deserves its own category since
                 ("n l" . consult-org-roam-forward-links)
                 ("n s" . consult-org-roam-search)))
 #+end_src
+
 ** Org Citations
 
 #+begin_src emacs-lisp
@@ -1303,21 +1306,21 @@ So here we are.
   #+begin_src emacs-lisp
     (defun standalone-org-dailies ()
       "`org-roam-dailies-capture-today' wrapped to use the whole frame.
-          Specifically built to be used with `kr-window-define-with-popup-frame'"
+          Specifically built to be used with `zt-window-define-with-popup-frame'"
             (interactive)
             (org-roam-dailies-capture-today)
             (delete-other-windows))
 
     (defun standalone-org-roam-capture ()
       "`org-roam-capture' wrapped to use the whole frame.
-          Specifically built to be used with `kr-window-define-with-popup-frame'"
+          Specifically built to be used with `zt-window-define-with-popup-frame'"
       (interactive)
       (org-roam-capture)
       (delete-other-windows))
 
     (defun standalone-org-capture ()
       "`org-capture' wrapped to use the whole frame.
-          Specifically built to be used with `kr-window-define-with-popup-frame'"
+          Specifically built to be used with `zt-window-define-with-popup-frame'"
       (interactive)
       (org-capture)
       (delete-other-windows))
@@ -1326,12 +1329,12 @@ So here we are.
 Finally the actual setup.
 
 #+begin_src emacs-lisp
-  (kr-window-define-with-popup-frame standalone-org-dailies)
-  (kr-window-define-with-popup-frame standalone-org-roam-capture)
-  (kr-window-define-with-popup-frame standalone-org-capture)
+  (zt-window-define-with-popup-frame standalone-org-dailies)
+  (zt-window-define-with-popup-frame standalone-org-roam-capture)
+  (zt-window-define-with-popup-frame standalone-org-capture)
 
   ;; Works for all of them at once.
-  (add-hook 'org-capture-after-finalize-hook #'kr--window-delete-popup-frame)
+  (add-hook 'org-capture-after-finalize-hook #'zt--window-delete-popup-frame)
 #+end_src
 
 * Programming Configs
@@ -1425,7 +1428,7 @@ Perhaps if it causes me pain, I'll switch it later.
     :config
     (add-to-list 'eglot-server-programs
                  '((rust-ts-mode rust-mode) .
-                   ("rust-analyzer" :initializationOptions (:check (:command "clippy"))))))
+                   ("rustup" "run" "nightly" "rust-analyzer" :initializationOptions (:check (:command "clippy"))))))
 #+END_SRC
 
 Next, I need ~cargo-mode~ so that I can just build and execute from inside emacs.
@@ -1520,7 +1523,7 @@ Specifically, I'll be using ~sbcl~, but under ~roswell~ since that allows me to 
 But I hardly ever manage to do these uniformly, so I'll create a set of fallbacks.
 
 #+BEGIN_SRC emacs-lisp
-  (setq kr-clisp-impl
+  (setq zt-clisp-impl
         (or (let ((ros-path (executable-find "ros")))
               (when ros-path
                 (format "%s dynamic-space-size=2048 -Q run" ros-path)))
@@ -1532,13 +1535,13 @@ Configure ~sly~ if we do have a ~common-lisp~ implementation. Also, the ~sly~ RE
 #+BEGIN_SRC emacs-lisp
   (use-package sly
     :ensure t
-    :if kr-clisp-impl
+    :if zt-clisp-impl
     :hook
     (sly-mode . (lambda ()
                   (unless (sly-connected-p)
                     (save-excursion (sly)))))
     :custom
-    (inferior-lisp-program kr-clisp-impl))
+    (inferior-lisp-program zt-clisp-impl))
 #+END_SRC
 
 ** Clojure (Cider)
@@ -1556,6 +1559,19 @@ Clojure is quite useful for things such as ~scad-clj~.
   (use-package ob-clojure
     :ensure t
     :custom (org-babel-clojure-backend 'cider))
+#+end_src
+
+** JavaScript
+
+Yes, I can't believe it either, but here we are.
+I'm actually writing javascript.
+
+#+begin_src emacs-lisp
+  (use-package js-mode
+    :hook ((js-mode . subword-mode)
+           (js-mode . electric-pair-mode)
+           (js-mode . eglot-ensure)
+           (js-mode . completion-preview-mode)))
 #+end_src
 
 ** HLSL
@@ -1650,6 +1666,15 @@ Well, why not use it for PDF? Also integrate with /LaTeX/ etc.
                 ("<right>" . pdf-view-next-page-command)))
 #+end_src
 
+** reveal.js Presentations (Ox Reveal)
+
+#+begin_src emacs-lisp
+  (use-package ox-reveal
+    :ensure t
+    :custom
+    (org-reveal-root "file:///home/bob/Tools/reveal-js/reveal.js"))
+#+end_src
+
 ** Zotero Integration
 
 Zotero is nice for managing everything.
@@ -1693,9 +1718,9 @@ Adds the bindings on prefix
 And let's bind this into the external pop-up system.
 
 #+begin_src emacs-lisp
-  (kr-window-define-with-popup-frame tmr)
+  (zt-window-define-with-popup-frame tmr)
 
-  (add-hook 'tmr-timer-created-functions #'kr--window-delete-popup-frame)
+  (add-hook 'tmr-timer-created-functions #'zt--window-delete-popup-frame)
 #+end_src
 
 ** Mail (notmuch)
@@ -1704,7 +1729,7 @@ Trying to unify mail into Emacs using notmuch.
 
 A little macro to let the tagging be simplified.
 #+begin_src emacs-lisp
-  (defmacro kr--notmuch-tags (prefix binding-name-tags)
+  (defmacro zt--notmuch-tags (prefix binding-name-tags)
     "Generate Tagging bindings"
     (when (and binding-name-tags
                (listp binding-name-tags))
@@ -1716,7 +1741,7 @@ A little macro to let the tagging be simplified.
               (doc (cadddr head)))
           (let* ((do-bind (lambda (context)
                             `(bind-key ,(concat prefix " " binding)
-                                       (defalias (quote ,(intern (concat "kr-mail-" (symbol-name name) "-" context)))
+                                       (defalias (quote ,(intern (concat "zt-mail-" (symbol-name name) "-" context)))
                                          (lambda ()
                                            ,doc
                                            (interactive)
@@ -1731,7 +1756,7 @@ A little macro to let the tagging be simplified.
                ,(funcall bind-to-map "show")
                ,(funcall bind-to-map "search")
                ,(funcall bind-to-map "tree")
-               (kr--notmuch-tags ,prefix ,rest)))))))
+               (zt--notmuch-tags ,prefix ,rest)))))))
 #+end_src
 
 Actual configuration for notmuch in emacs.
@@ -1761,7 +1786,7 @@ Actual configuration for notmuch in emacs.
                               (:name "drafts" :query "tag:draft" :key "d")
                               (:name "all mail" :query "*" :key "a")))
     :config
-    (kr--notmuch-tags "C-c t" (("r" mark-read '("-unread") "Mark Item as Read")
+    (zt--notmuch-tags "C-c t" (("r" mark-read '("-unread") "Mark Item as Read")
                                ("a" archive '("+archived" "-unread" "-inbox") "Archive")
                                ("d" delete '("+deleted" "-unread" "-inbox") "Delete")
                                ("j" junk '("+junk" "+deleted" "-unread" "-inbox") "Junk"))))
@@ -1779,22 +1804,36 @@ gt.el is a translation tool that lets me translate things inside emacs directly.
                 ("t x" . gt-translate))
     :custom
     (gt-langs '(en fr))
-    (gt-default-translator (gt-translator
+    :config
+    (setq gt-default-translator (gt-translator
+                            :taker (gt-taker :text 'paragraph)
                             :engines (gt-google-engine)
                             :render (gt-overlay-render)))
-    :config
     (add-to-list 'gt-lang-rules '(fr . "[àâçéèêëîïôûùüÿñæœ]")))
 #+end_src
 
-** News
+** News / RSS / Atom (elfeed)
 
 #+begin_src emacs-lisp
-  (use-package newsticker
+  (use-package elfeed
+    :ensure t
     :bind (:map mode-specific-map
-                ("t f" . newsticker-show-news))
-    :init
-    (dolist (feed '(("Steam News" "https://store.steampowered.com/feeds/news.xml" nil 21600)
-                    ("Kostas Anagnostou" "https://interplayoflight.wordpress.com/feed/" nil 86400)
-                    ("Graphics Programming Weekly" "https://www.jendrikillner.com/tags/weekly/index.xml" nil 86400)))
-      (add-to-list 'newsticker-url-list feed)))
+                ("t f" . elfeed)))
+    ;; :custom
+    ;; (elfeed-feeds '(("http://nullprogram.com/feed/" blog emacs)
+    ;;                 ("https://planet.emacslife.com/atom.xml" blog emacs)
+    ;;                 ("https://interplayoflight.wordpress.com/feed/" blog graphics)
+    ;;                 ("https://www.jendrikillner.com/tags/weekly/index.xml" newsletter graphics)
+    ;;                 ("https://kylehalladay.com/atom.xml" blog graphics))))
+#+end_src
+
+Then, we configure elfeed in org, since it is apparently easier to manage than a list that I am using.
+
+#+begin_src emacs-lisp
+  (use-package elfeed-org
+    :ensure t
+    :custom
+    (rmh-elfeed-org-files (list (expand-file-name "elfeed.org" user-emacs-directory)))
+    :config
+    (elfeed-org))
 #+end_src

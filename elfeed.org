@@ -1,0 +1,30 @@
+* Blogs                                                              :elfeed:
+** Software Development                                                 :dev:
+*** Emacs                                                    :emacs:mustread:
+**** http://www.terminally-incoherent.com/blog/feed
+**** http://nullprogram.com/feed
+**** entry-title: \(emacs\|org-mode\)
+**** http://planet.emacsen.org/atom.xml
+**** [[toobnix:154][EmacsConf]]
+*** Eclipse                                                         :eclipse:
+**** http://blog.eclipse-tips.com/feeds/posts/default?alt=rss
+**** http://ed-merks.blogspot.com/feeds/posts/default
+     A description of a feed can be written under any headline.
+     The text will be ignored by elfeed.
+**** http://feeds.feedburner.com/eclipselive                         :ignore:
+**** http://www.fosslc.org/drupal/rss.xml                             :video:
+#+link: toobnix https://toobnix.org/feeds/videos.xml?videoChannelId=
+** Game Development :gamedev:
+*** Graphics Programming :graphics:
+**** [[https://interplayoflight.wordpress.com/feed/][Kostas Anagnostou]]
+     Writes mostly in depth about DirectX programming and graphics methods
+**** [[https://www.jendrikillner.com/tags/weekly/index.xml][Graphics Programming Weekly]]
+     Jendrik Illner's newsletter about graphics.
+**** [[https://kylehalladay.com/atom.xml][Kyle Halladay]]
+     Old-time follow for graphics.
+**** [[http://eelpi.gotdns.org/blog.wiki.xml][Tom Forsyth]]
+     Hasn't posted since 2019, but just in case.
+**** [[https://technik90.blogspot.com/feeds/posts/default][Technix90]]
+     Interesting graphics blog of Carmelo J Fernández-Agüera Tortosa.
+**** [[https://asawicki.info/news_rss.php][Adam Sawicki]]
+     This is Adam Sawicki!
