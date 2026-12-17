@@ -1,4 +1,4 @@
-#+TITLE: ZombieType Literate GNU Emacs Config
+q/#+TITLE: ZombieType Literate GNU Emacs Config
 #+AUTHOR: Anish Bhobe
 #+EMAIL: anishbhobe@hotmail.com
 #+STARTUP: show2levels
@@ -193,7 +193,7 @@ Support opening new minibuffers from inside existing minibuffers.
           (cdr args)))
   (advice-add #'completing-read-multiple :filter-args #'crm-indicator)
   #+END_SRC
-  
+
 * Keybinding
 ** XRef bindings
 
@@ -203,7 +203,7 @@ Support opening new minibuffers from inside existing minibuffers.
                 ("f d" . xref-find-definitions)
                 ("f b" . xref-go-back)))
 #+end_src
-
+ 
 ** Meow
 Modal editing is superior to ...whatever the hell emacs has.
 Meow is nice, not as weird as evil.
@@ -289,6 +289,7 @@ Meow is keybind agnostic so we use QWERTY command layout default. (For now)
      '("u" . meow-undo)
      '("U" . meow-undo-in-selection)
      '("v" . set-mark-command)
+     '("V" . meow-visit)
      '("w" . meow-mark-word)
      '("W" . meow-mark-symbol)
      '("x" . meow-line)
@@ -1580,7 +1581,6 @@ Clojure is quite useful for things such as ~scad-clj~.
 
 #+begin_src emacs-lisp
   (use-package ob-clojure
-    :ensure t
     :custom (org-babel-clojure-backend 'cider))
 #+end_src
 
@@ -1859,4 +1859,12 @@ Then, we configure elfeed in org, since it is apparently easier to manage than a
     (rmh-elfeed-org-files (list (expand-file-name "elfeed.org" user-emacs-directory)))
     :config
     (elfeed-org))
+#+end_src
+
+** Youtube Radio
+
+#+begin_src emacs-lisp
+  (use-package ytr
+    :ensure (ytr :type git :host github :repo "xenodium/ytr")
+    :commands (ytr))
 #+end_src
